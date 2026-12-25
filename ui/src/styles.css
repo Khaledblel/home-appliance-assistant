@@ -108,9 +108,11 @@ section button {
   color: var(--text);
 }
 
+section button + button {
+  margin-left: 8px;
+}
+
 section button.primary {
-  justify-self: start;
-  padding: 8px 20px;
   border-color: var(--accent);
   background: var(--accent);
   color: white;
@@ -160,6 +162,52 @@ td {
 .badge.expired {
   background: #f9e5e3;
   color: var(--danger);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 32px;
+}
+
+.panel form {
+  display: flex;
+  gap: 8px;
+}
+
+.panel input {
+  margin-top: 0;
+}
+
+.panel input[type="date"] {
+  width: auto;
+}
+
+h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+ul {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+li span {
+  white-space: pre-line;
+}
+
+a {
+  color: var(--accent);
 }
 
 .error {

@@ -19,7 +19,7 @@ import { ApplianceList } from './appliance-list';
 
     <main [hidden]="tab() !== 'manage'">
       <app-appliance-form #form (saved)="list.load()" />
-      <app-appliance-list #list />
+      <app-appliance-list #list (edit)="form.edit($event)" />
     </main>
   `
 })

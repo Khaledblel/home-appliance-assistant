@@ -32,9 +32,50 @@
             </td>
             <td>{{ manualsOf(appliance).length }}</td>
             <td class="actions">
-              <button type="button" class="danger" (click)="remove(appliance)">Delete</button>
+              <button type="button" (click)="toggle(appliance)">Details</button>
+              <button type="button" (click)="edit.emit(appliance)">Edit</button>
+              <button type="button" class="danger" [disabled]="sending()" (click)="remove(appliance)">Delete</button>
             </td>
           </tr>
+          @if (openId() === appliance.id) {
+            <tr>
+              <td colspan="5">
+                <div class="panel">
+                  <div>
+                    <h3>Notes</h3>
+                    <ul>
+                      @for (note of notes(); track note.id) {
+                        <li>
+                          <span>{{ note.noteDate }}: {{ note.text }}</span>
+                          <button type="button" class="danger" (click)="removeNote(appliance, note)">Delete</button>
+                        </li>
+                      }
+                    </ul>
+                    <form ngNativeValidate (ngSubmit)="addNote(appliance)">
+                      <input name="noteDate" type="date" aria-label="Note date" [(ngModel)]="noteDate" required>
+                      <input name="noteText" aria-label="Note text" maxlength="1000" [(ngModel)]="noteText" required>
+                      <button>Add</button>
+                    </form>
+                  </div>
+                  <div>
+                    <h3>Manuals</h3>
+                    <ul>
+                      @for (manual of manualsOf(appliance); track manual.file) {
+                        <li>
+                          <a [href]="'/manuals/' + appliance.id + '/' + manual.file" target="_blank">{{ manual.file }}</a>
+                          <button type="button" class="danger" (click)="removeManual(manual)">Remove</button>
+                        </li>
+                      }
+                    </ul>
+                    <form ngNativeValidate (ngSubmit)="addManual(appliance, pdf)">
+                      <input #pdf type="file" aria-label="PDF manual" accept=".pdf" required>
+                      <button [disabled]="sending()">{{ sending() ? 'Sending…' : 'Add' }}</button>
+                    </form>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          }
         }
       </tbody>
     </table>

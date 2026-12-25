@@ -1,5 +1,5 @@
 <section>
-  <h2>Add an appliance</h2>
+  <h2>{{ editedId() ? 'Edit an appliance' : 'Add an appliance' }}</h2>
 
   <form ngNativeValidate (ngSubmit)="save(pdfs)">
     <label>Type <input name="type" [(ngModel)]="fields().type" required></label>
@@ -9,9 +9,18 @@
     <label>Warranty (months)
       <input name="warrantyMonths" type="number" min="0" [(ngModel)]="fields().warrantyMonths" required>
     </label>
-    <label class="wide">Note (optional) <textarea name="note" maxlength="1000" [(ngModel)]="note"></textarea></label>
-    <label class="wide">PDF manuals (optional) <input #pdfs type="file" accept=".pdf" multiple></label>
-    <button class="primary" [disabled]="step() !== ''">{{ step() || 'Add' }}</button>
+    <label class="wide" [hidden]="editedId()">Note (optional)
+      <textarea name="note" maxlength="1000" [(ngModel)]="note"></textarea>
+    </label>
+    <label class="wide" [hidden]="editedId()">PDF manuals (optional)
+      <input #pdfs type="file" accept=".pdf" multiple>
+    </label>
+    <div class="wide">
+      <button class="primary" [disabled]="step() !== ''">{{ step() || (editedId() ? 'Save' : 'Add') }}</button>
+      @if (editedId()) {
+        <button type="button" (click)="cancel()">Cancel</button>
+      }
+    </div>
   </form>
 
   @for (error of errors(); track $index) {
