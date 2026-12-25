@@ -1,0 +1,12 @@
+package com.example.appliances;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class McpToolsServerApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(McpToolsServerApplication.class, args);
+    }
+}
