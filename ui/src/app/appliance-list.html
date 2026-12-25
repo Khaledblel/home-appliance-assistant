@@ -1,0 +1,42 @@
+<section>
+  <h2>My appliances</h2>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (appliances().length === 0) {
+    <p>No appliance yet.</p>
+  }
+
+  @if (appliances().length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>Appliance</th>
+          <th>Purchased</th>
+          <th>Warranty</th>
+          <th>Manuals</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (appliance of appliances(); track appliance.id) {
+          <tr>
+            <td>{{ label(appliance) }}</td>
+            <td>{{ appliance.purchaseDate }}</td>
+            <td>
+              @if (appliance.underWarranty) {
+                <span class="badge">until {{ appliance.warrantyEnd }}</span>
+              } @else {
+                <span class="badge expired">expired</span>
+              }
+            </td>
+            <td>{{ manualsOf(appliance).length }}</td>
+            <td class="actions">
+              <button type="button" class="danger" (click)="remove(appliance)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

@@ -1,0 +1,20 @@
+<section>
+  <h2>Add an appliance</h2>
+
+  <form ngNativeValidate (ngSubmit)="save(pdfs)">
+    <label>Type <input name="type" [(ngModel)]="fields().type" required></label>
+    <label>Brand <input name="brand" [(ngModel)]="fields().brand" required></label>
+    <label>Model <input name="model" [(ngModel)]="fields().model" required></label>
+    <label>Purchase date <input name="purchaseDate" type="date" [(ngModel)]="fields().purchaseDate" required></label>
+    <label>Warranty (months)
+      <input name="warrantyMonths" type="number" min="0" [(ngModel)]="fields().warrantyMonths" required>
+    </label>
+    <label class="wide">Note (optional) <textarea name="note" maxlength="1000" [(ngModel)]="note"></textarea></label>
+    <label class="wide">PDF manuals (optional) <input #pdfs type="file" accept=".pdf" multiple></label>
+    <button class="primary" [disabled]="step() !== ''">{{ step() || 'Add' }}</button>
+  </form>
+
+  @for (error of errors(); track $index) {
+    <p class="error">{{ error }}</p>
+  }
+</section>
