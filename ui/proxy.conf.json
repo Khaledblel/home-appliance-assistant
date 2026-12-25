@@ -1,0 +1,5 @@
+{
+  "/ask": { "target": "http://localhost:8080" },
+  "/api": { "target": "http://localhost:9090" },
+  "/manuals": { "target": "http://localhost:9091" }
+}
