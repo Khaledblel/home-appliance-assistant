@@ -1,5 +1,6 @@
 package com.example.knowledge.rag;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +14,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -28,13 +30,19 @@ public class RagIngestionService {
     public record Manual(Long applianceId, String file) {
     }
 
+    private final SimpleVectorStore vectorStore;
+    private final File saved;
     private final Path manuals;
     private final int chunkSize;
     private final int chunkOverlap;
 
-    public RagIngestionService(@Value("${rag.folder}/manuals") Path manuals,
+    public RagIngestionService(SimpleVectorStore vectorStore,
+                               @Value("${rag.folder}/vector-store.json") File saved,
+                               @Value("${rag.folder}/manuals") Path manuals,
                                @Value("${rag.chunk-size}") int chunkSize,
                                @Value("${rag.chunk-overlap}") int chunkOverlap) {
+        this.vectorStore = vectorStore;
+        this.saved = saved;
         this.manuals = manuals;
         this.chunkSize = chunkSize;
         this.chunkOverlap = chunkOverlap;
@@ -53,6 +61,11 @@ public class RagIngestionService {
             .build();
         List<Document> chunks = splitter.apply(documents);
         System.out.println("Chunks generated : " + chunks.size() + " (" + file + ")");
+
+        // 3. LOAD: store the chunks, in place of the old ones if the manual was already there
+        vectorStore.delete("applianceId == %d && file_name == '%s'".formatted(applianceId, file));
+        vectorStore.add(chunks);
+        saveStore();
 
         // Keep the PDF, so the UI can open it
         Files.createDirectories(path(applianceId, file).getParent());
@@ -79,10 +92,14 @@ public class RagIngestionService {
     }
 
     public void deleteManual(Long applianceId, String file) throws IOException {
+        vectorStore.delete("applianceId == %d && file_name == '%s'".formatted(applianceId, file));
+        saveStore();
         Files.deleteIfExists(path(applianceId, file));
     }
 
     public void deleteManuals(Long applianceId) throws IOException {
+        vectorStore.delete("applianceId == " + applianceId);
+        saveStore();
         FileSystemUtils.deleteRecursively(manuals.resolve(applianceId.toString()));
     }
 
@@ -107,6 +124,10 @@ public class RagIngestionService {
             }
         }
         return documents;
+    }
+
+    private void saveStore() {
+        vectorStore.save(saved);
     }
 
     private String cleanName(String name) {
