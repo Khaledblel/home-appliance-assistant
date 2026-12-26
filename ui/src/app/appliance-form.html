@@ -1,12 +1,14 @@
 <section>
   <h2>{{ editedId() ? 'Edit an appliance' : 'Add an appliance' }}</h2>
 
-  <form ngNativeValidate (ngSubmit)="save(pdfs)">
-    <label>Type <input name="type" [(ngModel)]="fields().type" required></label>
-    <label>Brand <input name="brand" [(ngModel)]="fields().brand" required></label>
-    <label>Model <input name="model" [(ngModel)]="fields().model" required></label>
-    <label>Purchase date <input name="purchaseDate" type="date" [(ngModel)]="fields().purchaseDate" required></label>
-    <label>Warranty (months)
+  <form class="plate" ngNativeValidate (ngSubmit)="save(pdfs)">
+    <label class="wide">Type <input name="type" [(ngModel)]="fields().type" required></label>
+    <label class="half">Brand <input name="brand" [(ngModel)]="fields().brand" required></label>
+    <label class="half">Model <input name="model" [(ngModel)]="fields().model" required></label>
+    <label class="half">Purchase date
+      <input name="purchaseDate" type="date" [(ngModel)]="fields().purchaseDate" required>
+    </label>
+    <label class="half">Warranty (months)
       <input name="warrantyMonths" type="number" min="0" [(ngModel)]="fields().warrantyMonths" required>
     </label>
     <label class="wide" [hidden]="editedId()">Note (optional)
@@ -15,15 +17,14 @@
     <label class="wide" [hidden]="editedId()">PDF manuals (optional)
       <input #pdfs type="file" accept=".pdf" multiple>
     </label>
-    <div class="wide">
-      <button class="primary" [disabled]="step() !== ''">{{ step() || (editedId() ? 'Save' : 'Add') }}</button>
-      @if (editedId()) {
-        <button type="button" (click)="cancel()">Cancel</button>
-      }
-    </div>
+    @for (error of errors(); track $index) {
+      <p class="error wide">{{ error }}</p>
+    }
+    <button class="primary" [class]="editedId() ? 'half' : 'wide'" [disabled]="step() !== ''">
+      {{ step() || (editedId() ? 'Save' : 'Add') }}
+    </button>
+    @if (editedId()) {
+      <button type="button" class="half" (click)="cancel()">Cancel</button>
+    }
   </form>
-
-  @for (error of errors(); track $index) {
-    <p class="error">{{ error }}</p>
-  }
 </section>

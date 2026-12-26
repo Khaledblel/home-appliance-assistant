@@ -2,10 +2,20 @@
   <div class="messages">
     <div>
       @if (messages().length === 0) {
-        <p>Ask a question about your appliances, for example:</p>
-        @for (example of examples; track example) {
-          <button type="button" class="example" (click)="send(example)">{{ example }}</button>
-        }
+        <div class="programs">
+          <svg class="dial" viewBox="-110 -110 220 220" aria-hidden="true">
+            <circle class="scale" r="104" pathLength="90" />
+            <circle class="knob" r="88" />
+            <g class="grip">
+              <rect x="-82" y="-23" width="164" height="46" rx="23" />
+              <rect class="mark" x="52" y="-3" width="22" height="6" rx="3" />
+            </g>
+          </svg>
+          <h2>Ask a question about your appliances</h2>
+          @for (example of examples; track example) {
+            <button type="button" class="example" (click)="send(example)">{{ example }}</button>
+          }
+        </div>
       }
 
       @for (message of messages(); track $index) {
@@ -13,14 +23,14 @@
         @if (message.sources.length > 0) {
           <div class="sources">
             @for (source of message.sources; track link(source)) {
-              <a [href]="link(source)" target="_blank">{{ source.file }}, p. {{ source.page }}</a>
+              <a [href]="link(source)" target="_blank">{{ source.file }}, <b>p. {{ source.page }}</b></a>
             }
           </div>
         }
       }
 
       @if (waiting()) {
-        <p class="bubble">…</p>
+        <p class="bubble waiting">…</p>
       }
     </div>
   </div>

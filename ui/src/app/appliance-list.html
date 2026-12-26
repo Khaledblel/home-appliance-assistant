@@ -2,82 +2,70 @@
   <h2>My appliances</h2>
 
   @if (error()) {
-    <p class="error">{{ error() }}</p>
+    <p class="notice error">{{ error() }}</p>
   } @else if (appliances().length === 0) {
-    <p>No appliance yet.</p>
+    <p class="notice empty">No appliance yet.</p>
   }
 
-  @if (appliances().length > 0) {
-    <table>
-      <thead>
-        <tr>
-          <th>Appliance</th>
-          <th>Purchased</th>
-          <th>Warranty</th>
-          <th>Manuals</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (appliance of appliances(); track appliance.id) {
-          <tr>
-            <td>{{ label(appliance) }}</td>
-            <td>{{ appliance.purchaseDate }}</td>
-            <td>
-              @if (appliance.underWarranty) {
-                <span class="badge">until {{ appliance.warrantyEnd }}</span>
-              } @else {
-                <span class="badge expired">expired</span>
-              }
-            </td>
-            <td>{{ manualsOf(appliance).length }}</td>
-            <td class="actions">
-              <button type="button" (click)="toggle(appliance)">Details</button>
-              <button type="button" (click)="edit.emit(appliance)">Edit</button>
-              <button type="button" class="danger" [disabled]="sending()" (click)="remove(appliance)">Delete</button>
-            </td>
-          </tr>
-          @if (openId() === appliance.id) {
-            <tr>
-              <td colspan="5">
-                <div class="panel">
-                  <div>
-                    <h3>Notes</h3>
-                    <ul>
-                      @for (note of notes(); track note.id) {
-                        <li>
-                          <span>{{ note.noteDate }}: {{ note.text }}</span>
-                          <button type="button" class="danger" (click)="removeNote(appliance, note)">Delete</button>
-                        </li>
-                      }
-                    </ul>
-                    <form ngNativeValidate (ngSubmit)="addNote(appliance)">
-                      <input name="noteDate" type="date" aria-label="Note date" [(ngModel)]="noteDate" required>
-                      <input name="noteText" aria-label="Note text" maxlength="1000" [(ngModel)]="noteText" required>
-                      <button>Add</button>
-                    </form>
-                  </div>
-                  <div>
-                    <h3>Manuals</h3>
-                    <ul>
-                      @for (manual of manualsOf(appliance); track manual.file) {
-                        <li>
-                          <a [href]="'/manuals/' + appliance.id + '/' + manual.file" target="_blank">{{ manual.file }}</a>
-                          <button type="button" class="danger" (click)="removeManual(manual)">Remove</button>
-                        </li>
-                      }
-                    </ul>
-                    <form ngNativeValidate (ngSubmit)="addManual(appliance, pdf)">
-                      <input #pdf type="file" aria-label="PDF manual" accept=".pdf" required>
-                      <button [disabled]="sending()">{{ sending() ? 'Indexing…' : 'Add' }}</button>
-                    </form>
-                  </div>
-                </div>
-              </td>
-            </tr>
+  @for (appliance of appliances(); track appliance.id) {
+    <article class="plate" [attr.aria-label]="label(appliance)">
+      <h3>{{ appliance.type }} <b>{{ appliance.brand }} {{ appliance.model }}</b></h3>
+      <button type="button" [attr.aria-expanded]="openId() === appliance.id" (click)="toggle(appliance)">Details</button>
+      <button type="button" (click)="edit.emit(appliance)">Edit</button>
+      <button type="button" class="danger" [disabled]="sending()" (click)="remove(appliance)">Delete</button>
+
+      <dl>
+        <div>
+          <dt>Purchased</dt>
+          <dd>{{ appliance.purchaseDate }}</dd>
+        </div>
+        <div>
+          <dt>Warranty</dt>
+          @if (appliance.underWarranty) {
+            <dd class="lamp on">until {{ appliance.warrantyEnd }}</dd>
+          } @else {
+            <dd class="lamp">expired</dd>
           }
-        }
-      </tbody>
-    </table>
+        </div>
+        <div>
+          <dt>Manuals</dt>
+          <dd>{{ manualsOf(appliance).length }}</dd>
+        </div>
+      </dl>
+
+      @if (openId() === appliance.id) {
+        <div class="half details">
+          <h4>Notes</h4>
+          <ul>
+            @for (note of notes(); track note.id) {
+              <li>
+                <span><b>{{ note.noteDate }}</b>: {{ note.text }}</span>
+                <button type="button" class="danger" (click)="removeNote(appliance, note)">Delete</button>
+              </li>
+            }
+          </ul>
+          <form ngNativeValidate (ngSubmit)="addNote(appliance)">
+            <input name="noteDate" type="date" aria-label="Note date" [(ngModel)]="noteDate" required>
+            <input name="noteText" aria-label="Note text" placeholder="New note" maxlength="1000" [(ngModel)]="noteText" required>
+            <button>Add</button>
+          </form>
+        </div>
+        <div class="half details">
+          <h4>Manuals</h4>
+          <ul>
+            @for (manual of manualsOf(appliance); track manual.file) {
+              <li>
+                <a [href]="'/manuals/' + appliance.id + '/' + manual.file" target="_blank">{{ manual.file }}</a>
+                <button type="button" class="danger" (click)="removeManual(manual)">Remove</button>
+              </li>
+            }
+          </ul>
+          <form ngNativeValidate (ngSubmit)="addManual(appliance, pdf)">
+            <input #pdf type="file" aria-label="PDF manual" accept=".pdf" required>
+            <button [disabled]="sending()">{{ sending() ? 'Indexing…' : 'Add' }}</button>
+          </form>
+        </div>
+      }
+    </article>
   }
 </section>
