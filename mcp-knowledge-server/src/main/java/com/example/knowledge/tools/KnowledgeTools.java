@@ -11,6 +11,8 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.example.knowledge.rag.Reranker;
+
 @Component
 public class KnowledgeTools {
 
@@ -18,13 +20,19 @@ public class KnowledgeTools {
     }
 
     private final VectorStore vectorStore;
+    private final Reranker reranker;
+    private final int candidates;
     private final int topK;
     private final double similarityThreshold;
 
     public KnowledgeTools(VectorStore vectorStore,
+                          Reranker reranker,
+                          @Value("${rag.candidates}") int candidates,
                           @Value("${rag.top-k}") int topK,
                           @Value("${rag.similarity-threshold}") double similarityThreshold) {
         this.vectorStore = vectorStore;
+        this.reranker = reranker;
+        this.candidates = candidates;
         this.topK = topK;
         this.similarityThreshold = similarityThreshold;
     }
@@ -54,26 +62,32 @@ public class KnowledgeTools {
 
         SearchRequest.Builder search = SearchRequest.builder()
             .query(question + "\n" + hypotheticalPassage)
-            .topK(topK)
+            .topK(candidates)
             .similarityThreshold(similarityThreshold);
         if (applianceId != null) {
             search.filterExpression("applianceId == " + applianceId);
         }
 
-        List<Extract> extracts = vectorStore.similaritySearch(search.build()).stream()
-            .map(this::toExtract)
+        List<Document> found = vectorStore.similaritySearch(search.build());
+        System.out.println("  found : " + pages(found.stream().map(document -> toExtract(document, document.getScore())).toList()));
+        if (found.isEmpty()) {
+            return List.of();
+        }
+
+        List<Extract> reranked = reranker.score(question, found.stream().map(Document::getText).toList(), topK).stream()
+            .map(score -> toExtract(found.get(score.index()), score.relevance()))
             .toList();
-        System.out.println("  found : " + pages(extracts));
-        return extracts;
+        System.out.println("  re-ranked : " + pages(reranked));
+        return reranked;
     }
 
-    private Extract toExtract(Document document) {
+    private Extract toExtract(Document document, double relevance) {
         Map<String, Object> metadata = document.getMetadata();
         return new Extract(((Number) metadata.get("applianceId")).longValue(),
                 (String) metadata.get("appliance"),
                 (String) metadata.get("file_name"),
                 ((Number) metadata.get("page_number")).intValue(),
-                document.getScore(),
+                relevance,
                 document.getText());
     }
 
