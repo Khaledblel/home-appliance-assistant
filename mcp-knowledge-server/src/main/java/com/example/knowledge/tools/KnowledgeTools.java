@@ -38,15 +38,22 @@ public class KnowledgeTools {
             @McpToolParam(description = "Full question, with the type of appliance and the exact code or symptom", required = true)
             String question,
             @McpToolParam(description = """
+                    Two or three sentences a manual could contain to answer the question, written as the manual
+                    itself would write them. This text is invented and only helps the search: never present it
+                    as an answer.
+                    """, required = true)
+            String hypotheticalPassage,
+            @McpToolParam(description = """
                     Id given by listAppliances when the question is about one of the user's own appliances.
                     Leave it out otherwise: the search then covers every manual.
                     """, required = false)
             Long applianceId) {
 
         System.out.println("searchManuals : " + question + (applianceId == null ? "" : " (appliance " + applianceId + ")"));
+        System.out.println("  HyDE : " + hypotheticalPassage);
 
         SearchRequest.Builder search = SearchRequest.builder()
-            .query(question)
+            .query(question + "\n" + hypotheticalPassage)
             .topK(topK)
             .similarityThreshold(similarityThreshold);
         if (applianceId != null) {
