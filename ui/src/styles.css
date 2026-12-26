@@ -210,6 +210,69 @@ a {
   color: var(--accent);
 }
 
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 110px);
+  margin-bottom: 0;
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  overflow-y: auto;
+}
+
+.messages > div {
+  margin-bottom: auto;
+}
+
+.chat form {
+  display: flex;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.chat input {
+  margin-top: 0;
+}
+
+.chat form button {
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+.chat .example {
+  display: block;
+  margin: 0 0 8px;
+  text-align: left;
+}
+
+.bubble {
+  width: fit-content;
+  max-width: 80%;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--page);
+  white-space: pre-line;
+}
+
+.bubble.user {
+  margin-left: auto;
+  background: var(--accent);
+  color: white;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
 .error {
   color: var(--danger);
 }

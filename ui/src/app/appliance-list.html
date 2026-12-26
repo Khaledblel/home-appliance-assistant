@@ -69,7 +69,7 @@
                     </ul>
                     <form ngNativeValidate (ngSubmit)="addManual(appliance, pdf)">
                       <input #pdf type="file" aria-label="PDF manual" accept=".pdf" required>
-                      <button [disabled]="sending()">{{ sending() ? 'Sending…' : 'Add' }}</button>
+                      <button [disabled]="sending()">{{ sending() ? 'Indexing…' : 'Add' }}</button>
                     </form>
                   </div>
                 </div>

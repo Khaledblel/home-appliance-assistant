@@ -28,6 +28,18 @@ export interface Manual {
   file: string;
 }
 
+export interface Source {
+  applianceId: number;
+  appliance: string;
+  file: string;
+  page: number;
+}
+
+export interface Answer {
+  text: string;
+  sources: Source[];
+}
+
 export function label(appliance: Appliance) {
   return `${appliance.type} ${appliance.brand} ${appliance.model}`;
 }
@@ -90,5 +102,9 @@ export class ApiService {
 
   deleteManuals(applianceId: number) {
     return firstValueFrom(this.http.delete<void>(`/manuals/${applianceId}`));
+  }
+
+  ask(conversationId: string, message: string) {
+    return firstValueFrom(this.http.post<Answer>('/ask', { conversationId, message }));
   }
 }

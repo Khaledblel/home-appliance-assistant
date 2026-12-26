@@ -1,0 +1,33 @@
+<section class="chat">
+  <div class="messages">
+    <div>
+      @if (messages().length === 0) {
+        <p>Ask a question about your appliances, for example:</p>
+        @for (example of examples; track example) {
+          <button type="button" class="example" (click)="send(example)">{{ example }}</button>
+        }
+      }
+
+      @for (message of messages(); track $index) {
+        <p class="bubble" [class]="message.from">{{ message.text }}</p>
+        @if (message.sources.length > 0) {
+          <div class="sources">
+            @for (source of message.sources; track link(source)) {
+              <a [href]="link(source)" target="_blank">{{ source.file }}, p. {{ source.page }}</a>
+            }
+          </div>
+        }
+      }
+
+      @if (waiting()) {
+        <p class="bubble">…</p>
+      }
+    </div>
+  </div>
+
+  <form (ngSubmit)="send(text())">
+    <input name="text" aria-label="Your question" placeholder="Ask a question" autocomplete="off" [(ngModel)]="text">
+    <button class="primary" [disabled]="waiting() || !text().trim()">Send</button>
+    <button type="button" [disabled]="waiting()" (click)="newConversation()">New conversation</button>
+  </form>
+</section>

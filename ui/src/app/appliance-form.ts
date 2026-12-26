@@ -60,7 +60,7 @@ export class ApplianceForm {
       await this.api.addNote(appliance.id, today(), note);
     }
     for (const file of files) {
-      this.step.set(`Sending ${file.name}…`);
+      this.step.set(`Indexing ${file.name}…`);
       await this.sendManual(appliance, file);
     }
   }

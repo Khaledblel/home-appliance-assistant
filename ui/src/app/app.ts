@@ -2,10 +2,11 @@ import { Component, signal } from '@angular/core';
 
 import { ApplianceForm } from './appliance-form';
 import { ApplianceList } from './appliance-list';
+import { Chat } from './chat';
 
 @Component({
   selector: 'app-root',
-  imports: [ApplianceForm, ApplianceList],
+  imports: [ApplianceForm, ApplianceList, Chat],
   template: `
     <header>
       <h1>Home appliance assistant</h1>
@@ -15,7 +16,9 @@ import { ApplianceList } from './appliance-list';
       </nav>
     </header>
 
-    <main [hidden]="tab() !== 'chat'"></main>
+    <main [hidden]="tab() !== 'chat'">
+      <app-chat />
+    </main>
 
     <main [hidden]="tab() !== 'manage'">
       <app-appliance-form #form (saved)="list.load()" />
