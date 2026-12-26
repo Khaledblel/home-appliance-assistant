@@ -1,0 +1,78 @@
+package com.example.knowledge.tools;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.ai.document.Document;
+import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpToolParam;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class KnowledgeTools {
+
+    public record Extract(Long applianceId, String appliance, String file, int page, double relevance, String text) {
+    }
+
+    private final VectorStore vectorStore;
+    private final int topK;
+    private final double similarityThreshold;
+
+    public KnowledgeTools(VectorStore vectorStore,
+                          @Value("${rag.top-k}") int topK,
+                          @Value("${rag.similarity-threshold}") double similarityThreshold) {
+        this.vectorStore = vectorStore;
+        this.topK = topK;
+        this.similarityThreshold = similarityThreshold;
+    }
+
+    @McpTool(name = "searchManuals", description = """
+            Searches the PDF manuals the user uploaded: how to use, maintenance, faults, error codes, installation.
+            Use it whenever the answer must come from a manual. Do not use it for a greeting, a purchase date,
+            a registered warranty or a personal note.
+            """)
+    public List<Extract> searchManuals(
+            @McpToolParam(description = "Full question, with the type of appliance and the exact code or symptom", required = true)
+            String question,
+            @McpToolParam(description = """
+                    Id given by listAppliances when the question is about one of the user's own appliances.
+                    Leave it out otherwise: the search then covers every manual.
+                    """, required = false)
+            Long applianceId) {
+
+        System.out.println("searchManuals : " + question + (applianceId == null ? "" : " (appliance " + applianceId + ")"));
+
+        SearchRequest.Builder search = SearchRequest.builder()
+            .query(question)
+            .topK(topK)
+            .similarityThreshold(similarityThreshold);
+        if (applianceId != null) {
+            search.filterExpression("applianceId == " + applianceId);
+        }
+
+        List<Extract> extracts = vectorStore.similaritySearch(search.build()).stream()
+            .map(this::toExtract)
+            .toList();
+        System.out.println("  found : " + pages(extracts));
+        return extracts;
+    }
+
+    private Extract toExtract(Document document) {
+        Map<String, Object> metadata = document.getMetadata();
+        return new Extract(((Number) metadata.get("applianceId")).longValue(),
+                (String) metadata.get("appliance"),
+                (String) metadata.get("file_name"),
+                ((Number) metadata.get("page_number")).intValue(),
+                document.getScore(),
+                document.getText());
+    }
+
+    private List<String> pages(List<Extract> extracts) {
+        return extracts.stream()
+            .map(extract -> "p. %d (%.2f)".formatted(extract.page(), extract.relevance()))
+            .toList();
+    }
+}
