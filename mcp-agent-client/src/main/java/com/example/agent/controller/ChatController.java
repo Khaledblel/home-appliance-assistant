@@ -55,6 +55,8 @@ public class ChatController {
                 - Every fact comes from a tool result, never from what you know. The same error code means
                   different things from one brand to another.
                 - When the extracts come from several appliances, say which one you are talking about.
+                - If searchManuals returns sufficient = false, rephrase the question once and call it again.
+                  If it is still false, say that the manuals don't answer this question.
                 - If no tool gives the answer, say so and suggest adding the right manual in the Manage tab.
                 - If a tool fails, say that the service isn't responding.
 

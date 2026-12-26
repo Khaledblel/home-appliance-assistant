@@ -19,30 +19,37 @@ public class KnowledgeTools {
     public record Extract(Long applianceId, String appliance, String file, int page, double relevance, String text) {
     }
 
+    public record Result(boolean sufficient, List<Extract> extracts) {
+    }
+
     private final VectorStore vectorStore;
     private final Reranker reranker;
     private final int candidates;
     private final int topK;
     private final double similarityThreshold;
+    private final double relevanceThreshold;
 
     public KnowledgeTools(VectorStore vectorStore,
                           Reranker reranker,
                           @Value("${rag.candidates}") int candidates,
                           @Value("${rag.top-k}") int topK,
-                          @Value("${rag.similarity-threshold}") double similarityThreshold) {
+                          @Value("${rag.similarity-threshold}") double similarityThreshold,
+                          @Value("${rag.relevance-threshold}") double relevanceThreshold) {
         this.vectorStore = vectorStore;
         this.reranker = reranker;
         this.candidates = candidates;
         this.topK = topK;
         this.similarityThreshold = similarityThreshold;
+        this.relevanceThreshold = relevanceThreshold;
     }
 
     @McpTool(name = "searchManuals", description = """
             Searches the PDF manuals the user uploaded: how to use, maintenance, faults, error codes, installation.
             Use it whenever the answer must come from a manual. Do not use it for a greeting, a purchase date,
             a registered warranty or a personal note.
+            Returns sufficient = false when no extract is relevant enough.
             """)
-    public List<Extract> searchManuals(
+    public Result searchManuals(
             @McpToolParam(description = "Full question, with the type of appliance and the exact code or symptom", required = true)
             String question,
             @McpToolParam(description = """
@@ -71,14 +78,19 @@ public class KnowledgeTools {
         List<Document> found = vectorStore.similaritySearch(search.build());
         System.out.println("  found : " + pages(found.stream().map(document -> toExtract(document, document.getScore())).toList()));
         if (found.isEmpty()) {
-            return List.of();
+            return new Result(false, List.of());
         }
 
         List<Extract> reranked = reranker.score(question, found.stream().map(Document::getText).toList(), topK).stream()
             .map(score -> toExtract(found.get(score.index()), score.relevance()))
             .toList();
         System.out.println("  re-ranked : " + pages(reranked));
-        return reranked;
+
+        List<Extract> kept = reranked.stream()
+            .filter(extract -> extract.relevance() >= relevanceThreshold)
+            .toList();
+        System.out.println("  kept : " + kept.size());
+        return new Result(!kept.isEmpty(), kept);
     }
 
     private Extract toExtract(Document document, double relevance) {
